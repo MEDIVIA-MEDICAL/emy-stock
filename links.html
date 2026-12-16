@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Emy Stock | أداة لينكات الصور</title>
+    <title>Emy Stock | تجهيز الصور واللينكات</title>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root { --terracotta:#c97b66; --terracotta-dark:#b0634f; --sage:#7d8264; --sage-dark:#666b4f; --tan:#d9a97f; --cream:#faf0e4; --paper:#fdf9f4; --ink:#4a3a32; --muted:#8a7b72; --line:#eadccd; }
@@ -15,15 +15,14 @@
         h1 { color: var(--terracotta-dark); font-size: 1.7rem; text-align: center; }
         .sub { text-align: center; color: var(--muted); margin-bottom: 20px; }
         .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 16px; }
-        label.t { display: block; font-weight: 700; margin-bottom: 6px; font-family: 'Baloo Bhaijaan 2', sans-serif; }
-        input[type=text], input[type=password] { width: 100%; padding: 11px 14px; border: 2px solid var(--line); border-radius: 12px; font-size: 1rem; direction: ltr; text-align: left; }
+        label.t { display: block; font-weight: 700; margin: 10px 0 6px; font-family: 'Baloo Bhaijaan 2', sans-serif; }
+        label.t:first-child { margin-top: 0; }
+        input[type=text] { width: 100%; padding: 11px 14px; border: 2px solid var(--line); border-radius: 12px; font-size: 1rem; direction: ltr; text-align: left; }
         input:focus { outline: none; border-color: var(--terracotta); }
         .hint { color: var(--muted); font-size: .9rem; margin-top: 6px; }
-        .hint a { color: var(--terracotta-dark); }
         .btn { border: 0; border-radius: 12px; padding: 6px 20px; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: background .2s; }
-        .btn-main { background: var(--terracotta); color: #fff; width: 100%; padding: 9px 20px; font-size: 1.15rem; }
+        .btn-main { background: var(--terracotta); color: #fff; }
         .btn-main:hover { background: var(--terracotta-dark); }
-        .btn-main:disabled { background: #cfc3b9; cursor: not-allowed; }
         .btn-alt { background: #fff; color: var(--sage-dark); border: 2px solid var(--sage); }
         .btn-alt:hover { background: var(--sage); color: #fff; }
         .drop { border: 2px dashed var(--tan); border-radius: 16px; padding: 26px 14px; text-align: center; background: #fff6e8; cursor: pointer; }
@@ -35,11 +34,10 @@
         .item:last-child { border-bottom: 0; }
         .item img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; background: var(--cream); flex-shrink: 0; }
         .item .info { flex: 1; min-width: 0; }
-        .item .name { font-size: .85rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .item .meta { font-size: .8rem; color: var(--muted); }
         .item input { margin-top: 4px; padding: 7px 10px; font-size: .85rem; }
-        .item .st { font-size: .85rem; font-weight: 700; margin-top: 4px; }
-        .st.wait { color: var(--muted); } .st.ok { color: var(--sage-dark); } .st.err { color: #b3382c; }
-        .item .cp { flex-shrink: 0; padding: 6px 14px; font-size: .95rem; }
+        .item .acts { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+        .item .acts .btn { padding: 4px 12px; font-size: .9rem; }
         .bar { height: 8px; background: var(--line); border-radius: 8px; overflow: hidden; margin-top: 12px; display: none; }
         .bar i { display: block; height: 100%; width: 0; background: var(--sage); transition: width .2s; }
         .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 30px; font-weight: 700; opacity: 0; transition: all .3s; pointer-events: none; z-index: 10; }
@@ -47,142 +45,219 @@
         .head2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .head2 h2 { font-size: 1.2rem; color: var(--terracotta-dark); }
         .link-btn { background: none; border: 0; color: var(--terracotta-dark); text-decoration: underline; cursor: pointer; font-size: .95rem; }
+        ol.steps { padding-inline-start: 22px; }
+        ol.steps li { margin-bottom: 6px; }
+        code { background: var(--cream); padding: 1px 6px; border-radius: 6px; direction: ltr; unicode-bidi: embed; }
+        .modes { display: flex; flex-direction: column; gap: 6px; }
+        .modes label { cursor: pointer; font-weight: 500; }
+        .warn { background: #fff6e8; border: 1px solid var(--tan); border-radius: 12px; padding: 8px 12px; font-size: .92rem; margin-top: 10px; display: none; }
     </style>
 </head>
 <body>
 <div class="wrap">
-    <h1>أداة لينكات الصور 🤍</h1>
-    <p class="sub">اختاري صور القطع، وخدي لينك مباشر لكل صورة تحطيه في الشيت</p>
+    <h1>تجهيز صور القطع 🤍</h1>
+    <p class="sub">اختاري صور القطع، وخدي كل صورة مصغّرة وجاهزة ومعاها اللينك بتاعها</p>
 
     <div class="card">
-        <label class="t" for="key">مفتاح imgbb (API key)</label>
-        <input type="password" id="key" placeholder="الصقي المفتاح هنا" autocomplete="off">
-        <p class="hint">مرة واحدة بس: ادخلي <a href="https://api.imgbb.com/" target="_blank" rel="noopener">api.imgbb.com</a> وسجّلي بحساب مجاني، ودوسي <b>Get API key</b> وانسخي المفتاح. بيتحفظ على جهازك إنتي بس.</p>
+        <label class="t">الصور تتخزن فين؟</label>
+        <div class="modes">
+            <label><input type="radio" name="mode" value="imgbb" checked> على imgbb (لينك جاهز على طول)</label>
+            <label><input type="radio" name="mode" value="repo"> على موقعي (GitHub)</label>
+        </div>
+        <div id="imgbb-box">
+            <label class="t" for="key">مفتاح imgbb (API key)</label>
+            <input type="password" id="key" placeholder="الصقي المفتاح هنا" autocomplete="off">
+            <p class="hint">من <b>api.imgbb.com</b> ← بتنسخي المفتاح وتلصقيه هنا مرة واحدة، وبيتحفظ على موبايلك إنتي بس.</p>
+        </div>
+        <div id="repo-box" style="display:none">
+            <label class="t" for="base">رابط موقعك</label>
+            <input type="text" id="base" placeholder="https://emy-stock.emystock.workers.dev">
+        </div>
+        <label class="t" for="prefix">اسم للصور (اختياري، بالإنجليزي)</label>
+        <input type="text" id="prefix" placeholder="مثلاً: dress أو baby-set">
+        <p class="hint">لو سيبتيه فاضي هياخد اسم الصورة الأصلي. الأسماء بتتظبط لوحدها (حروف إنجليزي وأرقام وشرطة).</p>
     </div>
 
     <div class="card">
         <div class="drop" id="drop">
             <b>📷 دوسي هنا واختاري الصور</b>
-            <span>تقدري تختاري أكتر من صورة مرة واحدة</span>
+            <span>اختاري أي عدد صور، وبتتصغّر على موبايلك قبل الرفع</span>
         </div>
         <input type="file" id="files" accept="image/*" multiple hidden>
         <div class="bar" id="bar"><i id="barfill"></i></div>
-        <div class="row">
-            <button type="button" class="btn btn-main" id="go" disabled>ارفعي واطلعي اللينكات</button>
-        </div>
+        <div class="warn" id="warn">⚠️ GitHub بيقبل لحد <b>100 ملف</b> في المرة الواحدة من الموقع، فارفعي الصور على دفعات.</div>
     </div>
 
     <div class="card" id="results" style="display:none">
-        <div class="head2"><h2>الصور واللينكات</h2><button type="button" class="link-btn" id="clear">مسح القايمة</button></div>
+        <div class="head2"><h2>الصور واللينكات (<span id="count">0</span>)</h2><button type="button" class="link-btn" id="clear">مسح القايمة</button></div>
         <div id="list"></div>
         <div class="row">
-            <button type="button" class="btn btn-alt" id="copy-lines">نسخ كل اللينكات (كل لينك في سطر)</button>
-            <button type="button" class="btn btn-alt" id="copy-cell">نسخ كل اللينكات بفاصلة (لمنتج واحد)</button>
+            <button type="button" class="btn btn-alt" id="copy-lines">نسخ اللينكات (كل لينك في سطر)</button>
+            <button type="button" class="btn btn-alt" id="copy-cell">نسخ اللينكات بفاصلة (لقطعة واحدة)</button>
         </div>
-        <p class="hint">لو القطعة ليها كذا صورة، اختاريهم مع بعض واضغطي "بفاصلة" والصقي الناتج في خانة <b>image</b> في الشيت. ولو كل صورة لقطعة، استخدمي "كل لينك في سطر".</p>
+        <div class="row" id="dl-row">
+            <button type="button" class="btn btn-main" id="dl-all">تحميل كل الصور</button>
+            <button type="button" class="btn btn-main" id="dl-zip">تحميل كملف ZIP</button>
+        </div>
+        <p class="hint" id="save-hint"></p>
+    </div>
+
+    <div class="card" id="repo-help" style="display:none">
+        <h2 style="font-size:1.1rem;color:var(--terracotta-dark);margin-bottom:8px">إزاي أرفع الصور على موقعي؟</h2>
+        <ol class="steps">
+            <li><b>أول مرة بس:</b> في الـ repo على GitHub دوسي <b>Add file ← Create new file</b>، واكتبي في الاسم <code>images/readme.txt</code> واكتبي أي كلمة جواه، وبعدين <b>Commit changes</b>. ده بيعمل فولدر اسمه <code>images</code>.</li>
+            <li>افتحي فولدر <code>images</code>، ودوسي <b>Add file ← Upload files</b>.</li>
+            <li>اختاري الصور اللي نزّلتيها من الأداة دي (مش ملف ZIP، لأن GitHub مش بيفتحه).</li>
+            <li>دوسي <b>Commit changes</b> واستني دقيقة أو اتنين.</li>
+            <li>حطي اللينكات اللي نسختيها في خانة <code>image</code> في الشيت.</li>
+        </ol>
     </div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-const MAX_SIDE = 1200, QUALITY = 0.86;
+const MAX_SIDE = 1200, QUALITY = 0.85, CHUNK = 100;
 const $ = id => document.getElementById(id);
-let queue = [];       // الملفات المختارة
-let results = [];     // { name, url }
-const LS_KEY = "emy_imgbb_key", LS_RES = "emy_imgbb_results";
+let items = [];   // { name, blob?, url (للمعاينة), link? }
+let mode = "imgbb";
+const LS = { key: "emy_imgbb_key", base: "emy_base", prefix: "emy_prefix", mode: "emy_mode", hist: "emy_imgbb_hist" };
+const get = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
-try { $("key").value = localStorage.getItem(LS_KEY) || ""; results = JSON.parse(localStorage.getItem(LS_RES) || "[]"); } catch (e) {}
-$("key").addEventListener("change", () => { try { localStorage.setItem(LS_KEY, $("key").value.trim()); } catch (e) {} refreshGo(); });
-$("key").addEventListener("input", refreshGo);
+$("key").value = get(LS.key);
+$("base").value = get(LS.base) || (location.protocol.startsWith("http") ? location.origin : "");
+$("prefix").value = get(LS.prefix);
+mode = get(LS.mode) === "repo" ? "repo" : "imgbb";
+document.querySelector('input[name=mode][value=' + mode + ']').checked = true;
+try { JSON.parse(get(LS.hist) || "[]").forEach(r => items.push({ name: r.name, url: r.link, link: r.link })); } catch (e) {}
 
-function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2000); }
-function refreshGo() { $("go").disabled = !($("key").value.trim() && queue.length); }
-const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save() { try { localStorage.setItem(LS_RES, JSON.stringify(results.slice(-200))); } catch (e) {} }
-
-$("drop").addEventListener("click", () => $("files").click());
-$("files").addEventListener("change", e => {
-    queue = [...e.target.files].filter(f => f.type.startsWith("image/"));
-    $("drop").querySelector("span").textContent = queue.length ? "اتختار " + queue.length + " صورة" : "تقدري تختاري أكتر من صورة مرة واحدة";
-    refreshGo();
-});
-
-// تصغير الصورة قبل الرفع (أسرع وأخف على المتجر)
-async function shrink(file) {
-    try {
-        const bmp = await createImageBitmap(file);
-        const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
-        const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
-        const c = document.createElement("canvas"); c.width = w; c.height = h;
-        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(bmp, 0, 0, w, h);
-        const blob = await new Promise(r => c.toBlob(r, "image/jpeg", QUALITY));
-        return blob && blob.size < file.size ? blob : file;
-    } catch (e) { return file; }
+function applyMode() {
+    $("imgbb-box").style.display = mode === "imgbb" ? "" : "none";
+    $("repo-box").style.display = mode === "repo" ? "" : "none";
+    $("dl-row").style.display = mode === "repo" ? "" : "none";
+    $("repo-help").style.display = mode === "repo" ? "" : "none";
+    $("save-hint").textContent = mode === "imgbb" ? "اللينكات بتتحفظ على موبايلك، وتقدري تمسحيها بزرار \"مسح القايمة\"." : "انسخي اللينكات قبل ما تقفلي الصفحة، لأنها مش بتتحفظ.";
+    render();
 }
+document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", e => { mode = e.target.value; set(LS.mode, mode); applyMode(); }));
+$("key").addEventListener("change", () => set(LS.key, $("key").value.trim()));
+$("base").addEventListener("change", () => { set(LS.base, $("base").value.trim()); render(); });
+$("prefix").addEventListener("change", () => set(LS.prefix, $("prefix").value.trim()));
 
-async function upload(file, key) {
-    const blob = await shrink(file);
-    const fd = new FormData();
-    fd.append("image", blob, file.name.replace(/\.[^.]+$/, "") + ".jpg");
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200); }
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = s => s.toLowerCase().replace(/\.[^.]+$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const rand = () => Math.random().toString(36).slice(2, 6);
+const baseUrl = () => $("base").value.trim().replace(/\/+$/, "");
+const linkOf = it => it.link || (baseUrl() + "/images/" + it.name);
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.round(n / 1024) + " KB";
+const saveHist = () => set(LS.hist, JSON.stringify(items.filter(i => i.link).slice(-200).map(i => ({ name: i.name, link: i.link }))));
+
+async function shrink(file) {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close();
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", QUALITY));
+    if (!blob) throw new Error("encode");
+    return blob;
+}
+async function uploadImgbb(blob, name, key) {
+    const fd = new FormData(); fd.append("image", blob, name);
     const res = await fetch("https://api.imgbb.com/1/upload?key=" + encodeURIComponent(key), { method: "POST", body: fd });
     const j = await res.json();
     if (!res.ok || !j.success) throw new Error((j.error && j.error.message) || ("HTTP " + res.status));
     return (j.data.image && j.data.image.url) || j.data.url;
 }
 
-function render(pending) {
-    const items = results.map((r, i) => ({ name: r.name, url: r.url, st: "ok", i: i })).concat(pending || []);
-    $("results").style.display = items.length ? "block" : "none";
-    $("list").innerHTML = items.map(r =>
-        '<div class="item">' +
-        '<img src="' + esc(r.thumb || r.url || "") + '" alt="">' +
-        '<div class="info"><div class="name">' + esc(r.name) + '</div>' +
-        (r.st === "ok" ? '<input type="text" readonly value="' + esc(r.url) + '" onfocus="this.select()">' :
-         '<div class="st ' + r.st + '">' + esc(r.msg || "") + '</div>') + '</div>' +
-        (r.st === "ok" ? '<button type="button" class="btn btn-alt cp" data-url="' + esc(r.url) + '">نسخ</button>' : '') +
-        '</div>').join("");
-}
-
-$("go").addEventListener("click", async () => {
-    const key = $("key").value.trim();
-    try { localStorage.setItem(LS_KEY, key); } catch (e) {}
-    const files = queue.slice(); queue = []; $("files").value = "";
-    $("drop").querySelector("span").textContent = "تقدري تختاري أكتر من صورة مرة واحدة";
-    $("go").disabled = true; $("bar").style.display = "block"; $("barfill").style.width = "0";
-    const pending = files.map(f => ({ name: f.name, thumb: URL.createObjectURL(f), st: "wait", msg: "في الانتظار..." }));
-    let ok = 0;
-    for (let n = 0; n < files.length; n++) {
-        pending[n].msg = "بيترفع...";
-        render(pending.slice(n));
-        let url = null, err = "";
-        for (let t = 0; t < 2 && !url; t++) {
-            try { url = await upload(files[n], key); } catch (e) { err = e.message; }
-        }
-        if (url) { results.push({ name: files[n].name, url: url }); ok++; save(); pending[n].st = "done"; }
-        else { pending[n].st = "err"; pending[n].msg = "فشل الرفع: " + err; }
-        $("barfill").style.width = Math.round(((n + 1) / files.length) * 100) + "%";
-    }
-    const failed = pending.filter(p => p.st === "err");
-    render(failed);
-    toast(ok + " صورة اترفعت" + (failed.length ? " و" + failed.length + " فشلوا" : " ✅"));
-    setTimeout(() => { $("bar").style.display = "none"; }, 800);
-    refreshGo();
+$("drop").addEventListener("click", () => {
+    if (mode === "imgbb" && !$("key").value.trim()) { toast("الصقي مفتاح imgbb الأول"); $("key").focus(); return; }
+    $("files").click();
 });
+$("files").addEventListener("change", async e => {
+    const files = [...e.target.files].filter(f => f.type.startsWith("image/"));
+    e.target.value = "";
+    if (!files.length) return;
+    const key = $("key").value.trim(); set(LS.key, key);
+    $("bar").style.display = "block"; $("barfill").style.width = "0";
+    const pre = slug($("prefix").value);
+    let ok = 0, fail = 0;
+    for (let n = 0; n < files.length; n++) {
+        const f = files[n];
+        try {
+            const blob = await shrink(f);
+            const name = (pre || slug(f.name) || "img") + "-" + rand() + ".jpg";
+            const it = { name: name, blob: blob, url: URL.createObjectURL(blob) };
+            if (mode === "imgbb") {
+                let link = null, err = "";
+                for (let t = 0; t < 2 && !link; t++) { try { link = await uploadImgbb(blob, name, key); } catch (x) { err = x.message; } }
+                if (!link) throw new Error(err);
+                it.link = link; it.url = link;
+            }
+            items.push(it); ok++;
+            if (mode === "imgbb") saveHist();
+        } catch (err) { fail++; toast("فشل: " + f.name + (err && err.message ? " (" + err.message + ")" : "")); await new Promise(r => setTimeout(r, 1200)); }
+        $("barfill").style.width = Math.round(((n + 1) / files.length) * 100) + "%";
+        if (n % 3 === 2) render();
+        await new Promise(r => setTimeout(r));
+    }
+    render();
+    toast(ok + " صورة جاهزة" + (fail ? " و" + fail + " فشلوا" : " ✅"));
+    setTimeout(() => { $("bar").style.display = "none"; }, 600);
+});
+
+function render() {
+    $("results").style.display = items.length ? "block" : "none";
+    $("count").textContent = items.length;
+    $("warn").style.display = (mode === "repo" && items.length > CHUNK) ? "block" : "none";
+    $("list").innerHTML = items.map((it, i) =>
+        '<div class="item"><img src="' + esc(it.url) + '" alt="">' +
+        '<div class="info"><div class="meta">' + esc(it.name) + (it.blob ? ' · ' + kb(it.blob.size) : '') + '</div>' +
+        '<input type="text" readonly value="' + esc(linkOf(it)) + '" onfocus="this.select()"></div>' +
+        '<div class="acts"><button type="button" class="btn btn-alt" data-cp="' + i + '">نسخ</button>' +
+        (it.blob && mode === "repo" ? '<button type="button" class="btn btn-alt" data-dl="' + i + '">تحميل</button>' : '') + '</div></div>').join("");
+}
 
 async function copy(text) {
     try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
     const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
     document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok;
 }
+function save(it) {
+    const a = document.createElement("a"); a.href = it.url; a.download = it.name;
+    document.body.appendChild(a); a.click(); a.remove();
+}
 document.addEventListener("click", async e => {
-    const b = e.target.closest(".cp"); if (b) { toast((await copy(b.dataset.url)) ? "اتنسخ ✅" : "مقدرناش ننسخ"); }
+    const cp = e.target.closest("[data-cp]"), dl = e.target.closest("[data-dl]");
+    if (cp) toast((await copy(linkOf(items[+cp.dataset.cp]))) ? "اتنسخ ✅" : "مقدرناش ننسخ");
+    if (dl) save(items[+dl.dataset.dl]);
 });
-$("copy-lines").addEventListener("click", async () => toast((await copy(results.map(r => r.url).join("\n"))) ? "اتنسخوا ✅" : "مقدرناش ننسخ"));
-$("copy-cell").addEventListener("click", async () => toast((await copy(results.map(r => r.url).join(", "))) ? "اتنسخوا ✅" : "مقدرناش ننسخ"));
-$("clear").addEventListener("click", () => { if (!results.length) return; results = []; save(); render(); toast("اتمسحت القايمة"); });
-
-render();
-refreshGo();
+$("copy-lines").addEventListener("click", async () => toast((await copy(items.map(linkOf).join("\n"))) ? "اتنسخوا ✅" : "مقدرناش ننسخ"));
+$("copy-cell").addEventListener("click", async () => toast((await copy(items.map(linkOf).join(", "))) ? "اتنسخوا ✅" : "مقدرناش ننسخ"));
+$("dl-all").addEventListener("click", async () => {
+    const list = items.filter(i => i.blob);
+    toast("بنحمّل " + list.length + " صورة... لو المتصفح سأل اسمحي بالتحميلات المتعددة");
+    for (const it of list) { save(it); await new Promise(r => setTimeout(r, 350)); }
+});
+$("dl-zip").addEventListener("click", async () => {
+    try {
+        if (!window.JSZip) await new Promise((res, rej) => {
+            const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+            s.onload = res; s.onerror = rej; document.head.appendChild(s);
+        });
+        const z = new JSZip(); items.filter(i => i.blob).forEach(it => z.file(it.name, it.blob));
+        const blob = await z.generateAsync({ type: "blob" });
+        save({ url: URL.createObjectURL(blob), name: "emy-stock-images.zip" });
+    } catch (e) { toast("مقدرناش نعمل ZIP، حمّلي الصور واحدة واحدة"); }
+});
+$("clear").addEventListener("click", () => {
+    if (!items.length) return;
+    items.forEach(i => { if (i.blob) URL.revokeObjectURL(i.url); });
+    items = []; set(LS.hist, "[]"); render();
+});
+applyMode();
 </script>
 </body>
 </html>
