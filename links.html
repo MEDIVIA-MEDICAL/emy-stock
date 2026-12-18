@@ -50,6 +50,9 @@
         code { background: var(--cream); padding: 1px 6px; border-radius: 6px; direction: ltr; unicode-bidi: embed; }
         .modes { display: flex; flex-direction: column; gap: 6px; }
         .modes label { cursor: pointer; font-weight: 500; }
+        .errbox { display: none; margin-top: 10px; background: #fdecea; border: 1px solid #e3a59d; color: #8a2b20; border-radius: 12px; padding: 10px 12px; font-size: .92rem; direction: rtl; }
+        .errbox.show { display: block; }
+        .errbox div { margin-bottom: 4px; word-break: break-word; }
         .warn { background: #fff6e8; border: 1px solid var(--tan); border-radius: 12px; padding: 8px 12px; font-size: .92rem; margin-top: 10px; display: none; }
     </style>
 </head>
@@ -85,6 +88,7 @@
         </div>
         <input type="file" id="files" accept="image/*" multiple hidden>
         <div class="bar" id="bar"><i id="barfill"></i></div>
+        <div class="errbox" id="errbox"></div>
         <div class="warn" id="warn">⚠️ GitHub بيقبل لحد <b>100 ملف</b> في المرة الواحدة من الموقع، فارفعي الصور على دفعات.</div>
     </div>
 
@@ -164,6 +168,25 @@ async function shrink(file) {
     if (!blob) throw new Error("encode");
     return blob;
 }
+const toB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
+async function uploadImgbb64(blob, name, key) {
+    const body = new URLSearchParams(); body.set("image", await toB64(blob)); body.set("name", name.replace(/\.[^.]+$/, ""));
+    const res = await fetch("https://api.imgbb.com/1/upload?key=" + encodeURIComponent(key), { method: "POST", body: body });
+    const j = await res.json();
+    if (!res.ok || !j.success) throw new Error((j.error && j.error.message) || ("HTTP " + res.status));
+    return (j.data.image && j.data.image.url) || j.data.url;
+}
+function niceErr(m) {
+    m = m || "";
+    if (/failed to fetch|networkerror|load failed/i.test(m)) return "مفيش اتصال بموقع imgbb (النت ضعيف أو الشبكة حاجباه). جرّبي تاني أو غيّري الشبكة";
+    if (/key/i.test(m)) return "مفتاح imgbb غلط أو مش شغال. انسخيه تاني من api.imgbb.com (" + m + ")";
+    return m || "سبب غير معروف";
+}
+function showErrs(list) {
+    const b = $("errbox");
+    b.classList.toggle("show", list.length > 0);
+    b.innerHTML = list.map(x => "<div>⚠️ " + esc(x) + "</div>").join("");
+}
 async function uploadImgbb(blob, name, key) {
     const fd = new FormData(); fd.append("image", blob, name);
     const res = await fetch("https://api.imgbb.com/1/upload?key=" + encodeURIComponent(key), { method: "POST", body: fd });
@@ -183,22 +206,22 @@ $("files").addEventListener("change", async e => {
     const key = $("key").value.trim(); set(LS.key, key);
     $("bar").style.display = "block"; $("barfill").style.width = "0";
     const pre = slug($("prefix").value);
-    let ok = 0, fail = 0;
+    let ok = 0, fail = 0; const errs = []; showErrs(errs);
     for (let n = 0; n < files.length; n++) {
         const f = files[n];
         try {
-            const blob = await shrink(f);
+            let blob; try { blob = await shrink(f); } catch (x) { blob = f; }
             const name = (pre || slug(f.name) || "img") + "-" + rand() + ".jpg";
             const it = { name: name, blob: blob, url: URL.createObjectURL(blob) };
             if (mode === "imgbb") {
                 let link = null, err = "";
-                for (let t = 0; t < 2 && !link; t++) { try { link = await uploadImgbb(blob, name, key); } catch (x) { err = x.message; } }
+                for (let t = 0; t < 2 && !link; t++) { try { link = t === 0 ? await uploadImgbb(blob, name, key) : await uploadImgbb64(blob, name, key); } catch (x) { err = x.message; } }
                 if (!link) throw new Error(err);
                 it.link = link; it.url = link;
             }
             items.push(it); ok++;
             if (mode === "imgbb") saveHist();
-        } catch (err) { fail++; toast("فشل: " + f.name + (err && err.message ? " (" + err.message + ")" : "")); await new Promise(r => setTimeout(r, 1200)); }
+        } catch (err) { fail++; errs.push(f.name + " ← " + niceErr(err && err.message)); showErrs(errs); }
         $("barfill").style.width = Math.round(((n + 1) / files.length) * 100) + "%";
         if (n % 3 === 2) render();
         await new Promise(r => setTimeout(r));
