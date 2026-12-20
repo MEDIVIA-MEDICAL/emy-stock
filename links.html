@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Emy Stock | تجهيز الصور واللينكات</title>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <script type="importmap">{"imports":{"onnxruntime-web":"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0-dev.20250206-d981b153d3/dist/ort.bundle.min.mjs"}}</script>
     <style>
         :root { --terracotta:#c97b66; --terracotta-dark:#b0634f; --sage:#7d8264; --sage-dark:#666b4f; --tan:#d9a97f; --cream:#faf0e4; --paper:#fdf9f4; --ink:#4a3a32; --muted:#8a7b72; --line:#eadccd; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
@@ -53,6 +54,35 @@
         .errbox { display: none; margin-top: 10px; background: #fdecea; border: 1px solid #e3a59d; color: #8a2b20; border-radius: 12px; padding: 10px 12px; font-size: .92rem; direction: rtl; }
         .errbox.show { display: block; }
         .errbox div { margin-bottom: 4px; word-break: break-word; }
+        .mini { display: flex; gap: 6px; }
+        .mini .btn { flex: 1; padding: 2px 10px; font-size: .9rem; }
+        .piece input[type=text], .piece select, .piece textarea, .piece .rtl { direction: rtl; text-align: right; }
+        .piece select, .piece textarea { width: 100%; padding: 11px 14px; border: 2px solid var(--line); border-radius: 12px; font-size: 1rem; background: #fff; }
+        .piece textarea { min-height: 70px; resize: vertical; }
+        .piece select:focus, .piece textarea:focus { outline: none; border-color: var(--terracotta); }
+        .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .presets button { border: 1.5px solid var(--sage); background: #fff; color: var(--sage-dark); border-radius: 20px; padding: 0 12px; font-size: .85rem; cursor: pointer; font-family: 'Tajawal', sans-serif; font-weight: 700; }
+        .presets button:hover { background: var(--sage); color: #fff; }
+        .pitem { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+        .pitem { flex-wrap: wrap; }
+        .pitem:last-child { border-bottom: 0; }
+        .tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .tools .btn { padding: 3px 10px; font-size: .82rem; }
+        .btn[disabled] { opacity: .55; cursor: wait; }
+        .ai-ta { width: 100%; min-height: 120px; direction: rtl; text-align: right; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; font-family: inherit; font-size: .95rem; margin-top: 6px; background: #fff; }
+        .ai-ta:focus { outline: none; border-color: var(--terracotta); }
+        .ai-check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-weight: 700; }
+        .post { flex-basis: 100%; width: 100%; margin-top: 4px; }
+        .post summary { cursor: pointer; font-weight: 700; color: var(--sage-dark); }
+        .post textarea { width: 100%; min-height: 150px; direction: rtl; text-align: right; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; font-family: inherit; font-size: .95rem; margin: 8px 0; background: #fff; }
+        .post textarea:focus { outline: none; border-color: var(--terracotta); }
+        .post .mini .btn { padding: 6px 8px; font-size: .88rem; }
+        .pitem img { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; background: var(--cream); flex-shrink: 0; }
+        .pitem .info { flex: 1; min-width: 0; }
+        .pitem .info b { display: block; font-size: .95rem; }
+        details.set { margin-top: 12px; }
+        details.set summary { cursor: pointer; font-weight: 700; color: var(--sage-dark); }
         .warn { background: #fff6e8; border: 1px solid var(--tan); border-radius: 12px; padding: 8px 12px; font-size: .92rem; margin-top: 10px; display: none; }
     </style>
 </head>
@@ -89,6 +119,31 @@
         <input type="file" id="files" accept="image/*" multiple hidden>
         <div class="bar" id="bar"><i id="barfill"></i></div>
         <div class="errbox" id="errbox"></div>
+        <details class="set" id="ai-set"><summary>✨ تحسين الصور بالذكاء الاصطناعي (Gemini)</summary>
+            <p class="hint">بتبعتي الصورة مع البرومبت بتاعك لـ Gemini وترجعلك معدّلة وجاهزة، وتترفع وتاخد لينك جديد على طول. تقدري تحسّني صورة واحدة بزرار ✨ جنبها، أو كل الصور أوتوماتيك.</p>
+            <label class="t" for="ai-key">مفتاح Gemini (API key)</label>
+            <input type="password" id="ai-key" placeholder="الصقي المفتاح هنا" autocomplete="off">
+            <p class="hint">من <b>aistudio.google.com/apikey</b>. بيتحفظ على موبايلك إنتي بس.</p>
+            <label class="t" for="ai-prompt">البرومبت بتاعك</label>
+            <textarea class="ai-ta" id="ai-prompt" placeholder="الصقي البرومبت اللي بيظبطلك الصور هنا"></textarea>
+            <label class="ai-check"><input type="checkbox" id="ai-auto"> حسّني كل صورة أوتوماتيك وأنا بضيفها (أبطأ)</label>
+            <label class="t" for="ai-model">اسم الموديل (متقدم)</label>
+            <input type="text" id="ai-model" placeholder="gemini-3.1-flash-image">
+            <p class="hint">⚠️ راجعي الصورة بعد التعديل قبل النشر: الذكاء الاصطناعي ممكن يغيّر لون القطعة أو تفاصيلها. زرار ↩️ بيرجّعلك الصورة الأصلية.</p>
+        </details>
+        <details class="set" id="img-set"><summary>✂️ قص الخلفية وتنضيف الصور (بدون AI)</summary>
+            <p class="hint">بتشتغل على موبايلك ومن غير مفتاح. <b>التنضيف</b> بيظبط الإضاءة والتباين بس ومبيغيّرش تفاصيل القطعة. <b>قص الخلفية</b> بيشيل الخلفية ويحط خلفية نضيفة، والقطعة نفسها بتفضل بنفس بيكسلاتها من غير ما تتعاد رسمها.</p>
+            <label class="t">لون الخلفية بعد القص</label>
+            <div class="modes">
+                <label><input type="radio" name="bgc" value="#ffffff" checked> أبيض</label>
+                <label><input type="radio" name="bgc" value="#f7eff0"> وردي فاتح</label>
+                <label><input type="radio" name="bgc" value="custom"> لون تاني <input type="color" id="bg-custom" value="#f3dfe1" style="vertical-align:middle;width:36px;height:28px;border:0;padding:0;background:none"></label>
+            </div>
+            <label class="ai-check"><input type="checkbox" id="cut-frame" checked> ترتيب القطعة في إطار ٣:٤ (شكل موحّد في المتجر)</label>
+            <label class="ai-check"><input type="checkbox" id="clean-auto"> نضّفي الإضاءة أوتوماتيك وأنا بضيف الصور</label>
+            <label class="ai-check"><input type="checkbox" id="cut-auto"> قصي الخلفية أوتوماتيك وأنا بضيف الصور (أبطأ)</label>
+            <p class="hint">أول مرة بقص الخلفية بينزّل نموذج حجمه حوالي ٤٠–٨٠ ميجا وبعدها بيتخزّن. راجعي حواف القطعة بعد القص. أي خطوة تقدري تلغيها بزرار ↩️.</p>
+        </details>
         <div class="warn" id="warn">⚠️ GitHub بيقبل لحد <b>100 ملف</b> في المرة الواحدة من الموقع، فارفعي الصور على دفعات.</div>
     </div>
 
@@ -106,6 +161,51 @@
         <p class="hint" id="save-hint"></p>
     </div>
 
+    <div class="card piece" id="piece-card" style="display:none">
+        <div class="head2"><h2>بيانات القطعة (صف الشيت)</h2></div>
+        <p class="hint" style="margin:4px 0 8px">كل الصور اللي فوق هتتحسب صور القطعة دي، وأول صورة هي الرئيسية (دوسي ★ على أي صورة عشان تبقى الأولى).</p>
+        <label class="t" for="p-title">اسم القطعة *</label>
+        <input type="text" id="p-title" placeholder="مثلاً: فستان بنوتي ستان">
+        <div class="g2">
+            <div><label class="t" for="p-price">السعر *</label><input type="text" id="p-price" inputmode="numeric" placeholder="450"></div>
+            <div><label class="t" for="p-discount">السعر قبل الخصم</label><input type="text" id="p-discount" inputmode="numeric" placeholder="اختياري"></div>
+        </div>
+        <div id="sec-wrap">
+            <label class="t" for="p-section">القسم (section) *</label>
+            <select id="p-section"><option value="">اختاري</option><option>رجالي</option><option>حريمي</option><option>أطفال</option></select>
+        </div>
+        <label class="t" for="p-cat">النوع</label>
+        <input type="text" id="p-cat" list="p-cats" placeholder="فساتين">
+        <datalist id="p-cats"></datalist>
+        <label class="t" for="p-sizes">المقاسات (كتابة حرة)</label>
+        <textarea id="p-sizes" placeholder="اكتبي المقاسات زي ما تحبي، كل مقاس في سطر جديد&#10;مثال:&#10;٢-٣ سنين&#10;٣-٤ سنين&#10;Free Size" style="min-height:90px"></textarea>
+        <p class="hint">كل مقاس في سطر جديد (أو افصلي بينهم بعلامة | ) وبيتحولوا لخيارات يختار منها العميل. متستخدميش الفاصلة جوه المقاس الواحد.</p>
+        <label class="t" for="p-desc">وصف قصير (اختياري)</label>
+        <textarea id="p-desc" placeholder="الخامة، القصة، الألوان..."></textarea>
+        <label class="t" for="p-status">الحالة</label>
+        <select id="p-status"><option value="">متاح</option><option>محجوز</option><option>نفد</option></select>
+        <details class="set"><summary>📣 ذيل بوست الفيسبوك</summary>
+            <p class="hint">السطر ده بيتضاف في آخر كل بوست جديد (مثلًا طريقة الطلب أو رقم واتساب).</p>
+            <textarea id="post-tail" style="width:100%;min-height:70px;direction:rtl;text-align:right;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font-family:inherit;margin-top:6px" placeholder="للطلب والاستفسار: واتساب 01099176919"></textarea>
+        </details>
+        <div class="row"><button type="button" class="btn btn-main" id="add-piece">إضافة القطعة لقايمة الشيت</button></div>
+    </div>
+
+    <div class="card" id="pieces-card" style="display:none">
+        <div class="head2"><h2>القطع الجاهزة للشيت (<span id="pcount">0</span>)</h2><button type="button" class="link-btn" id="clear-pieces">تفريغ القايمة</button></div>
+        <div id="plist"></div>
+        <div class="row"><button type="button" class="btn btn-main" id="copy-rows">📋 نسخ كل الصفوف</button></div>
+        <ol class="steps" style="margin-top:12px">
+            <li>افتحي الشيت، ودوسي على أول خلية فاضية في عمود <code>title</code> تحت آخر قطعة.</li>
+            <li>الصقي (Paste) والبيانات واللينكات هتتوزع على الأعمدة لوحدها.</li>
+            <li>بعد اللصق دوسي "تفريغ القايمة" عشان القطع متتكررش.</li>
+        </ol>
+        <details class="set"><summary>⚙️ ترتيب أعمدة الشيت</summary>
+            <p class="hint">اكتبي أسماء الأعمدة بنفس ترتيبها في الشيت (الصف الأول)، مفصولة بفاصلة. أي اسم مش معروف هيتسيب فاضي.</p>
+            <input type="text" id="cols" style="margin-top:6px" placeholder="title,price,discount,image,description,section,category,sizes,status">
+        </details>
+    </div>
+
     <div class="card" id="repo-help" style="display:none">
         <h2 style="font-size:1.1rem;color:var(--terracotta-dark);margin-bottom:8px">إزاي أرفع الصور على موقعي؟</h2>
         <ol class="steps">
@@ -117,6 +217,7 @@
         </ol>
     </div>
 </div>
+<p style="text-align:center;color:#9a8f88;font-size:.8rem;margin:6px 0 90px">نسخة الأداة: ٥ (بوست + AI + تنضيف + قص الخلفية)</p>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -211,6 +312,9 @@ $("files").addEventListener("change", async e => {
         const f = files[n];
         try {
             let blob; try { blob = await shrink(f); } catch (x) { blob = f; }
+            if ($("clean-auto").checked) { try { blob = await autoClean(blob); } catch (x) { errs.push(f.name + " ← التنضيف فشل، اترفعت الصورة بدونه"); showErrs(errs); } }
+            if ($("cut-auto").checked) { try { blob = await cutBackground(blob); } catch (x) { errs.push(f.name + " ← " + ((x && x.message) || "قص الخلفية فشل") + "، اترفعت الصورة بدونه"); showErrs(errs); } }
+            if ($("ai-auto").checked) { try { blob = await shrink(await aiEdit(blob)); } catch (x) { errs.push(f.name + " ← تحسين AI فشل (" + (x.message || "") + ")، اترفعت الصورة الأصلية"); showErrs(errs); } }
             const name = (pre || slug(f.name) || "img") + "-" + rand() + ".jpg";
             const it = { name: name, blob: blob, url: URL.createObjectURL(blob) };
             if (mode === "imgbb") {
@@ -231,15 +335,25 @@ $("files").addEventListener("change", async e => {
     setTimeout(() => { $("bar").style.display = "none"; }, 600);
 });
 
+function toolsHTML(it, i) {
+    const d = it.busy ? ' disabled' : '';
+    return '<div class="tools"><button type="button" class="btn btn-alt" data-clean="' + i + '"' + d + '>🧼 تنضيف</button>' +
+        '<button type="button" class="btn btn-alt" data-cut="' + i + '"' + d + '>✂️ قص الخلفية</button>' +
+        '<button type="button" class="btn btn-alt" data-ai="' + i + '"' + d + '>✨ AI</button>' +
+        (it.orig && !it.busy ? '<button type="button" class="btn btn-alt" data-undo="' + i + '">↩️ الأصلية</button>' : '') + '</div>' +
+        (it.busy ? '<div class="meta">⏳ ' + esc(it.busyMsg || "بنشتغل على الصورة...") + '</div>' : '');
+}
 function render() {
     $("results").style.display = items.length ? "block" : "none";
     $("count").textContent = items.length;
+    $("piece-card").style.display = items.length ? "block" : "none";
     $("warn").style.display = (mode === "repo" && items.length > CHUNK) ? "block" : "none";
     $("list").innerHTML = items.map((it, i) =>
         '<div class="item"><img src="' + esc(it.url) + '" alt="">' +
-        '<div class="info"><div class="meta">' + esc(it.name) + (it.blob ? ' · ' + kb(it.blob.size) : '') + '</div>' +
-        '<input type="text" readonly value="' + esc(linkOf(it)) + '" onfocus="this.select()"></div>' +
+        '<div class="info"><div class="meta">' + esc(it.name) + (it.blob ? ' · ' + kb(it.blob.size) : '') + (i === 0 && items.length > 1 ? ' · ⭐ الرئيسية' : '') + '</div>' +
+        '<input type="text" readonly value="' + esc(linkOf(it)) + '" onfocus="this.select()">' + toolsHTML(it, i) + '</div>' +
         '<div class="acts"><button type="button" class="btn btn-alt" data-cp="' + i + '">نسخ</button>' +
+        '<div class="mini"><button type="button" class="btn btn-alt" data-main="' + i + '" aria-label="اجعلها الرئيسية">★</button><button type="button" class="btn btn-alt" data-rm="' + i + '" aria-label="حذف">✕</button></div>' +
         (it.blob && mode === "repo" ? '<button type="button" class="btn btn-alt" data-dl="' + i + '">تحميل</button>' : '') + '</div></div>').join("");
 }
 
@@ -280,6 +394,255 @@ $("clear").addEventListener("click", () => {
     items.forEach(i => { if (i.blob) URL.revokeObjectURL(i.url); });
     items = []; set(LS.hist, "[]"); render();
 });
+
+// ====== إضافات: حذف/ترتيب الصور + تجميع القطعة وصفوف الشيت ======
+document.addEventListener("click", e => {
+    const rm = e.target.closest("[data-rm]"), mn = e.target.closest("[data-main]");
+    if (rm) { const it = items.splice(+rm.dataset.rm, 1)[0]; if (it && it.blob) URL.revokeObjectURL(it.url); if (mode === "imgbb") saveHist(); render(); }
+    if (mn) { const k = +mn.dataset.main; if (k > 0) { items.unshift(items.splice(k, 1)[0]); if (mode === "imgbb") saveHist(); render(); } }
+});
+
+// ====== تحسين الصور بالذكاء الاصطناعي (Gemini) ======
+const AIK = { key: "emy_gemini_key", prompt: "emy_ai_prompt", model: "emy_ai_model", auto: "emy_ai_auto" };
+const AI_MODEL = "gemini-3.1-flash-image";
+$("ai-key").value = get(AIK.key) || ""; $("ai-prompt").value = get(AIK.prompt) || ""; $("ai-model").value = get(AIK.model) || ""; $("ai-auto").checked = get(AIK.auto) === "1";
+$("ai-key").addEventListener("change", () => set(AIK.key, $("ai-key").value.trim()));
+$("ai-prompt").addEventListener("change", () => set(AIK.prompt, $("ai-prompt").value.trim()));
+$("ai-model").addEventListener("change", () => set(AIK.model, $("ai-model").value.trim()));
+$("ai-auto").addEventListener("change", () => {
+    if ($("ai-auto").checked && (!$("ai-key").value.trim() || !$("ai-prompt").value.trim())) { $("ai-auto").checked = false; toast("حطي مفتاح Gemini والبرومبت الأول"); return; }
+    set(AIK.auto, $("ai-auto").checked ? "1" : "0");
+});
+async function aiEdit(blob) {
+    const key = $("ai-key").value.trim(), prompt = $("ai-prompt").value.trim();
+    if (!key) throw new Error("حطي مفتاح Gemini الأول");
+    if (!prompt) throw new Error("اكتبي البرومبت الأول");
+    const model = $("ai-model").value.trim() || AI_MODEL;
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ contents: [{ parts: [{ inlineData: { mimeType: blob.type || "image/jpeg", data: await toB64(blob) } }, { text: prompt }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"] } })
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((j.error && j.error.message) || ("HTTP " + res.status));
+    const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+    const part = parts.find(x => x.inlineData || x.inline_data);
+    if (!part) throw new Error("الموديل مرجّعش صورة (ممكن البرومبت اتحجب)");
+    const d = part.inlineData || part.inline_data, bin = atob(d.data), u8 = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+    return new Blob([u8], { type: d.mimeType || d.mime_type || "image/png" });
+}
+async function uploadRetry(blob, name, key) {
+    let link = null, err = "";
+    for (let t = 0; t < 2 && !link; t++) { try { link = t === 0 ? await uploadImgbb(blob, name, key) : await uploadImgbb64(blob, name, key); } catch (x) { err = x.message; } }
+    if (!link) throw new Error(niceErr(err));
+    return link;
+}
+async function transformItem(i, suffix, msg, fn, okMsg) {
+    const it = items[i]; if (!it || it.busy) return;
+    if (mode === "imgbb" && !$("key").value.trim()) { toast("الصقي مفتاح imgbb الأول"); return; }
+    it.busy = true; it.busyMsg = msg; render();
+    try {
+        let src = it.blob; if (!src) { const r = await fetch(it.link); if (!r.ok) throw new Error("مقدرناش نجيب الصورة الأصلية، ارفعيها تاني"); src = await r.blob(); }
+        const blob = await fn(src);
+        const name = it.name.replace(/\.[^.]+$/, "").replace(new RegExp("-" + suffix + "$"), "") + "-" + suffix + ".jpg";
+        const n = { name: name, blob: blob, url: URL.createObjectURL(blob), orig: it.orig || { name: it.name, blob: it.blob, url: it.url, link: it.link } };
+        if (mode === "imgbb") { n.link = await uploadRetry(blob, name, $("key").value.trim()); n.url = n.link; }
+        const k = items.indexOf(it); if (k >= 0) items[k] = n;
+        if (mode === "imgbb") saveHist();
+        toast(okMsg);
+    } catch (err) { it.busy = false; toast("مكملش: " + ((err && err.message) || "").slice(0, 90)); }
+    render();
+}
+function enhanceItem(i) {
+    if (!$("ai-key").value.trim() || !$("ai-prompt").value.trim()) { $("ai-set").open = true; $("ai-set").scrollIntoView({ behavior: "smooth", block: "center" }); toast("حطي مفتاح Gemini والبرومبت الأول"); return; }
+    return transformItem(i, "ai", "بنحسّن بالذكاء الاصطناعي...", async s => shrink(await aiEdit(s)), "الصورة اتحسّنت ✅ راجعيها قبل النشر");
+}
+
+// ====== تنضيف الإضاءة + قص الخلفية (من غير AI توليدي) ======
+const IO = { bg: "emy_img_bg", custom: "emy_img_bgc", frame: "emy_img_frame", clean: "emy_img_clean", cut: "emy_img_cut" };
+(function () {
+    const bg = get(IO.bg); if (bg) { const r = document.querySelector('input[name=bgc][value="' + bg + '"]'); if (r) r.checked = true; }
+    if (get(IO.custom)) $("bg-custom").value = get(IO.custom);
+    if (get(IO.frame) === "0") $("cut-frame").checked = false;
+    $("clean-auto").checked = get(IO.clean) === "1"; $("cut-auto").checked = get(IO.cut) === "1";
+    document.querySelectorAll("input[name=bgc]").forEach(r => r.addEventListener("change", () => set(IO.bg, document.querySelector("input[name=bgc]:checked").value)));
+    $("bg-custom").addEventListener("input", () => { set(IO.custom, $("bg-custom").value); const c = document.querySelector('input[name=bgc][value=custom]'); c.checked = true; set(IO.bg, "custom"); });
+    $("cut-frame").addEventListener("change", () => set(IO.frame, $("cut-frame").checked ? "1" : "0"));
+    $("clean-auto").addEventListener("change", () => set(IO.clean, $("clean-auto").checked ? "1" : "0"));
+    $("cut-auto").addEventListener("change", () => set(IO.cut, $("cut-auto").checked ? "1" : "0"));
+})();
+const bgColor = () => { const v = (document.querySelector("input[name=bgc]:checked") || {}).value || "#ffffff"; return v === "custom" ? $("bg-custom").value : v; };
+const canvasJpeg = (c, q) => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("encode")), "image/jpeg", q || 0.9));
+
+async function autoClean(src) {
+    const bmp = await createImageBitmap(src);
+    const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(bmp, 0, 0, w, h); if (bmp.close) bmp.close();
+    const img = x.getImageData(0, 0, w, h), d = img.data, hist = new Uint32Array(256); let total = 0;
+    for (let i = 0; i < d.length; i += 16) { hist[(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) | 0]++; total++; }
+    const pct = f => { let s = 0; for (let v = 0; v < 256; v++) { s += hist[v]; if (s >= total * f) return v; } return 255; };
+    const lo = Math.min(pct(0.01), 25), hi = pct(0.995), scale = Math.max(1, Math.min(250 / Math.max(hi - lo, 40), 1.5));
+    const m = Math.min(1, Math.max(0, (pct(0.5) - lo) * scale / 255));
+    let gamma = 1; if (m > 0.02 && m < 0.45) gamma = Math.min(1, Math.max(0.7, Math.log(0.55) / Math.log(m)));
+    const lut = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) lut[v] = 255 * Math.pow(Math.min(1, Math.max(0, (v - lo) * scale / 255)), gamma);
+    for (let i = 0; i < d.length; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; }
+    // شحذ خفيف جدًا
+    const o = new Uint8ClampedArray(d), A = 0.22;
+    for (let yy = 1; yy < h - 1; yy++) for (let xx = 1; xx < w - 1; xx++) {
+        const p = (yy * w + xx) * 4;
+        for (let ch = 0; ch < 3; ch++) { const q = p + ch; d[q] = o[q] + A * (4 * o[q] - o[q - 4] - o[q + 4] - o[q - w * 4] - o[q + w * 4]); }
+    }
+    x.putImageData(img, 0, 0);
+    return canvasJpeg(c, 0.92);
+}
+
+let BG_FN = null;
+async function loadBg() {
+    if (BG_FN) return BG_FN;
+    let last;
+    for (const u of ["https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm", "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm"]) {
+        try { const m = await import(u); BG_FN = m.removeBackground || m.default; if (BG_FN) return BG_FN; } catch (e) { last = e; }
+    }
+    throw new Error("مقدرناش نحمّل أداة قص الخلفية (" + ((last && last.message) || "اتأكدي من النت") + ")");
+}
+async function cutBackground(src) {
+    const rm = await loadBg();
+    toast("بنقص الخلفية... أول مرة بتاخد وقت");
+    const fg = await rm(src, { output: { format: "image/png" }, progress: (key, cur, tot) => { if (tot && /fetch|download/i.test(key)) toast("بنحمّل أداة القص " + Math.round(cur / tot * 100) + "%"); } });
+    const bmp = await createImageBitmap(fg), W = bmp.width, H = bmp.height;
+    let sx = 0, sy = 0, sw = W, sh = H, ow, oh;
+    if ($("cut-frame").checked) {
+        const s = Math.min(1, 300 / Math.max(W, H)), tc = document.createElement("canvas"); tc.width = Math.max(1, Math.round(W * s)); tc.height = Math.max(1, Math.round(H * s));
+        const tx = tc.getContext("2d"); tx.drawImage(bmp, 0, 0, tc.width, tc.height);
+        const dd = tx.getImageData(0, 0, tc.width, tc.height).data; let x0 = tc.width, y0 = tc.height, x1 = -1, y1 = -1;
+        for (let yy = 0; yy < tc.height; yy++) for (let xx = 0; xx < tc.width; xx++) if (dd[(yy * tc.width + xx) * 4 + 3] > 20) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+        if (x1 >= 0) {
+            x0 /= s; x1 = (x1 + 1) / s; y0 /= s; y1 = (y1 + 1) / s;
+            const pad = 0.08 * Math.max(x1 - x0, y1 - y0); x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+            let cw = x1 - x0, ch = y1 - y0; const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+            if (cw / ch > 0.75) ch = cw / 0.75; else cw = ch * 0.75;
+            sx = cx - cw / 2; sy = cy - ch / 2; sw = cw; sh = ch;
+        } else { const a = W / H; if (a > 0.75) { sh = W / 0.75; sy = (H - sh) / 2; } else { sw = H * 0.75; sx = (W - sw) / 2; } }
+        ow = 900; oh = 1200;
+    } else { const k = Math.min(1, MAX_SIDE / Math.max(W, H)); ow = Math.round(W * k); oh = Math.round(H * k); }
+    const c = document.createElement("canvas"); c.width = ow; c.height = oh;
+    const x = c.getContext("2d"); x.fillStyle = bgColor(); x.fillRect(0, 0, ow, oh);
+    x.drawImage(bmp, sx, sy, sw, sh, 0, 0, ow, oh); if (bmp.close) bmp.close();
+    return canvasJpeg(c, 0.9);
+}
+document.addEventListener("click", e => {
+    const a = e.target.closest("[data-ai]"), u = e.target.closest("[data-undo]"), cl = e.target.closest("[data-clean]"), ct = e.target.closest("[data-cut]");
+    if (a) enhanceItem(+a.dataset.ai);
+    if (cl) transformItem(+cl.dataset.clean, "clean", "بنظبط الإضاءة...", autoClean, "الإضاءة اتظبطت ✅");
+    if (ct) transformItem(+ct.dataset.cut, "cut", "بنقص الخلفية... أول مرة بتاخد وقت", cutBackground, "الخلفية اتقصّت ✅ راجعي الحواف");
+    if (u) { const i = +u.dataset.undo, it = items[i]; if (it && it.orig) { items[i] = Object.assign({}, it.orig); if (mode === "imgbb") saveHist(); render(); toast("رجعت الصورة الأصلية"); } }
+});
+
+const PK = { cols: "emy_cols", pieces: "emy_pieces", last: "emy_last_piece" };
+const DEFAULT_COLS = "title,price,discount,image,description,section,category,sizes,status";
+let pieces = []; try { pieces = JSON.parse(get(PK.pieces) || "[]"); } catch (e) {}
+$("cols").value = get(PK.cols) || DEFAULT_COLS;
+const colList = () => $("cols").value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+$("cols").addEventListener("change", () => { set(PK.cols, $("cols").value.trim()); });
+try { const l = JSON.parse(get(PK.last) || "{}"); if (l.section) $("p-section").value = l.section; if (l.category) $("p-cat").value = l.category; } catch (e) {}
+
+
+// ====== بوست الفيسبوك ======
+$("post-tail").value = get("emy_post_tail") || "";
+$("post-tail").addEventListener("change", () => set("emy_post_tail", $("post-tail").value.trim()));
+function buildPost(p) {
+    const L = ["✨ " + p.title];
+    if (p.price) L.push("💰 السعر: " + p.price + " جنيه" + (p.discount ? " (بدل " + p.discount + " جنيه)" : ""));
+    const sz = (p.sizes || "").split("|").map(s => s.trim()).filter(Boolean);
+    if (sz.length) L.push("📏 المقاسات: " + sz.join(" - "));
+    if (p.description) L.push("\n" + p.description);
+    const tail = $("post-tail").value.trim(); if (tail) L.push("\n" + tail);
+    return L.join("\n");
+}
+const FILES = {};
+const fileSlug = s => (String(s).replace(/[^\w\u0600-\u06FF]+/g, "-").replace(/^-|-$/g, "") || "emy");
+async function pieceFiles(i) {
+    if (FILES[i]) return FILES[i];
+    const p = pieces[i], urls = (p.image || "").split(/,\s*/).filter(Boolean), out = [];
+    for (let k = 0; k < urls.length; k++) {
+        const r = await fetch(urls[k]); if (!r.ok) throw new Error("fetch");
+        const b = await r.blob(); out.push(new File([b], fileSlug(p.title) + "-" + (k + 1) + ".jpg", { type: b.type || "image/jpeg" }));
+    }
+    return (FILES[i] = out);
+}
+$("plist").addEventListener("input", e => { const ta = e.target.closest("[data-ptext]"); if (ta) { pieces[+ta.dataset.ptext].post = ta.value; savePieces(); } });
+$("plist").addEventListener("click", async e => {
+    const c = e.target.closest("[data-pcopy]"), s = e.target.closest("[data-pshare]"), z = e.target.closest("[data-pzip]");
+    if (c) { const i = +c.dataset.pcopy; toast((await copy(pieces[i].post || "")) ? "اتنسخ البوست ✅" : "مقدرناش ننسخ"); return; }
+    if (s) {
+        const i = +s.dataset.pshare, text = pieces[i].post || "";
+        await copy(text);
+        try {
+            toast("بنجهز الصور...");
+            const files = await pieceFiles(i);
+            if (!(navigator.canShare && navigator.canShare({ files }))) { toast("متصفحك مش بيدعم مشاركة الصور، استخدمي تحميل الصور"); return; }
+            await navigator.share({ files, text });
+            toast("اتنسخ البوست، الصقيه في الجروب");
+        } catch (err) {
+            if (err && err.name === "AbortError") return;
+            if (err && err.name === "NotAllowedError") { toast("الصور جاهزة ✅ دوسي مشاركة تاني"); return; }
+            toast("مقدرناش نجهز الصور، استخدمي تحميل الصور أو احفظيها من اللينكات");
+        }
+        return;
+    }
+    if (z) {
+        const i = +z.dataset.pzip;
+        try {
+            toast("بنجهز الصور...");
+            const files = await pieceFiles(i);
+            if (!window.JSZip) await new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+            const zip = new JSZip(); files.forEach(f => zip.file(f.name, f));
+            save({ url: URL.createObjectURL(await zip.generateAsync({ type: "blob" })), name: fileSlug(pieces[i].title) + ".zip" });
+        } catch (err) { toast("مقدرناش نحمّل الصور، احفظيها من اللينكات"); }
+    }
+});
+const savePieces = () => set(PK.pieces, JSON.stringify(pieces.map(p => Object.assign({}, p))));
+function renderPieces() {
+    $("pieces-card").style.display = pieces.length ? "block" : "none";
+    $("pcount").textContent = pieces.length;
+    $("plist").innerHTML = pieces.map((p, i) => '<div class="pitem">' + (p.thumb ? '<img src="' + esc(p.thumb) + '" alt="">' : '<img alt="">') +
+        '<div class="info"><b>' + esc(p.title) + '</b><span class="meta">' + esc([p.section, p.category].filter(Boolean).join(" — ")) + (p.n ? " · " + p.n + " صور" : "") + '</span></div>' +
+        '<button type="button" class="link-btn" data-pdel="' + i + '">حذف</button>' +
+        '<details class="post"><summary>📣 بوست الفيسبوك</summary><textarea data-ptext="' + i + '">' + esc(p.post || "") + '</textarea>' +
+        '<div class="mini"><button type="button" class="btn btn-alt" data-pcopy="' + i + '">نسخ البوست</button><button type="button" class="btn btn-main" data-pshare="' + i + '">📤 مشاركة الصور</button><button type="button" class="btn btn-alt" data-pzip="' + i + '">تحميل الصور</button></div></details></div>').join("");
+    $("p-cats").innerHTML = [...new Set(pieces.map(p => p.category).filter(Boolean))].map(c => '<option value="' + esc(c) + '">').join("");
+}
+$("plist").addEventListener("click", e => { const b = e.target.closest("[data-pdel]"); if (b) { pieces.splice(+b.dataset.pdel, 1); savePieces(); renderPieces(); } });
+
+$("add-piece").addEventListener("click", () => {
+    const title = $("p-title").value.trim();
+    if (!title) { toast("اكتبي اسم القطعة الأول"); $("p-title").focus(); return; }
+    if (!items.length) { toast("اختاري صور القطعة الأول"); return; }
+    if (colList().includes("section") && !$("p-section").value) { toast("اختاري القسم"); return; }
+    if (mode === "repo" && !baseUrl()) { toast("اكتبي رابط موقعك الأول"); return; }
+    pieces.push({
+        title: title, price: $("p-price").value.trim(), discount: $("p-discount").value.trim(),
+        image: items.map(linkOf).join(", "), description: $("p-desc").value.trim(), section: $("p-section").value,
+        category: $("p-cat").value.trim(), sizes: $("p-sizes").value.trim().replace(/\s*[\r\n]+\s*/g, " | "), status: $("p-status").value,
+        n: items.length, thumb: items[0].link || ""
+    });
+    { const np = pieces[pieces.length - 1]; np.post = buildPost(np); }
+    savePieces(); set(PK.last, JSON.stringify({ section: $("p-section").value, category: $("p-cat").value.trim() }));
+    ["p-title", "p-price", "p-discount", "p-desc", "p-sizes"].forEach(id => $(id).value = ""); $("p-status").value = "";
+    items.forEach(i => { if (i.blob) URL.revokeObjectURL(i.url); });
+    items = []; set(LS.hist, "[]"); render(); renderPieces();
+    toast("اتضافت ✅ اختاري صور القطعة اللي بعدها");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+const q = s => /[\t\n\r"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+const tsv = () => pieces.map(p => colList().map(c => q(String(p[c] == null ? "" : p[c]))).join("\t")).join("\n");
+$("copy-rows").addEventListener("click", async () => toast((await copy(tsv())) ? "اتنسخت ✅ الصقيها في الشيت" : "مقدرناش ننسخ"));
+$("clear-pieces").addEventListener("click", () => { if (pieces.length && confirm("تفريغ القايمة؟ اتأكدي إنك لصقتي الصفوف في الشيت الأول.")) { pieces = []; savePieces(); renderPieces(); } });
+renderPieces();
+
 applyMode();
 </script>
 </body>
