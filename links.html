@@ -67,6 +67,13 @@
         .pitem { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
         .pitem { flex-wrap: wrap; }
         .pitem:last-child { border-bottom: 0; }
+        .lb { position: fixed; inset: 0; z-index: 9999; background: rgba(30,22,18,.92); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px; }
+        .lb.open { display: flex; }
+        .lb img { max-width: 100%; max-height: 76vh; object-fit: contain; border-radius: 12px; background: #fff; }
+        .lb .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+        .lb .bar button { border: 0; border-radius: 22px; padding: 8px 18px; font-weight: 700; font-family: inherit; font-size: .95rem; cursor: pointer; background: #fff; color: var(--sage-dark); }
+        .lb .cap { color: #fff; font-size: .9rem; }
+        .lb .x { position: absolute; top: 14px; left: 14px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); font-size: 20px; cursor: pointer; }
         .tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
         .tools .btn { padding: 3px 10px; font-size: .82rem; }
         .btn[disabled] { opacity: .55; cursor: wait; }
@@ -217,7 +224,17 @@
         </ol>
     </div>
 </div>
-<p style="text-align:center;color:#9a8f88;font-size:.8rem;margin:6px 0 90px">نسخة الأداة: ٥ (بوست + AI + تنضيف + قص الخلفية)</p>
+<p style="text-align:center;color:#9a8f88;font-size:.8rem;margin:6px 0 90px">نسخة الأداة: ٦ (بوست + AI + تنضيف + قص الخلفية + عرض الصور)</p>
+<div class="lb" id="lb" role="dialog" aria-modal="true">
+    <button type="button" class="x" id="lb-x" aria-label="إغلاق">✕</button>
+    <img id="lb-img" alt="">
+    <div class="cap" id="lb-cap"></div>
+    <div class="bar">
+        <button type="button" id="lb-prev">السابقة</button>
+        <button type="button" id="lb-toggle">قارني بالأصلية</button>
+        <button type="button" id="lb-next">التالية</button>
+    </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -349,7 +366,7 @@ function render() {
     $("piece-card").style.display = items.length ? "block" : "none";
     $("warn").style.display = (mode === "repo" && items.length > CHUNK) ? "block" : "none";
     $("list").innerHTML = items.map((it, i) =>
-        '<div class="item"><img src="' + esc(it.url) + '" alt="">' +
+        '<div class="item"><img src="' + esc(it.url) + '" alt="" data-view="' + i + '" title="اضغطي للعرض" style="cursor:zoom-in">' +
         '<div class="info"><div class="meta">' + esc(it.name) + (it.blob ? ' · ' + kb(it.blob.size) : '') + (i === 0 && items.length > 1 ? ' · ⭐ الرئيسية' : '') + '</div>' +
         '<input type="text" readonly value="' + esc(linkOf(it)) + '" onfocus="this.select()">' + toolsHTML(it, i) + '</div>' +
         '<div class="acts"><button type="button" class="btn btn-alt" data-cp="' + i + '">نسخ</button>' +
@@ -540,6 +557,28 @@ document.addEventListener("click", e => {
     if (u) { const i = +u.dataset.undo, it = items[i]; if (it && it.orig) { items[i] = Object.assign({}, it.orig); if (mode === "imgbb") saveHist(); render(); toast("رجعت الصورة الأصلية"); } }
 });
 
+// ====== عرض الصورة بحجم كبير ======
+let LB = { list: [], i: 0, orig: false };
+function lbRender() {
+    const e = LB.list[LB.i]; if (!e) { lbClose(); return; }
+    $("lb-img").src = LB.orig && e.orig ? e.orig : e.url;
+    $("lb-cap").textContent = (LB.i + 1) + " / " + LB.list.length + (e.orig ? (LB.orig ? " · الأصلية" : " · بعد التعديل") : "");
+    $("lb-toggle").style.display = e.orig ? "" : "none"; $("lb-toggle").textContent = LB.orig ? "شوفي بعد التعديل" : "قارني بالأصلية";
+    $("lb-prev").style.display = $("lb-next").style.display = LB.list.length > 1 ? "" : "none";
+}
+function lbOpen(list, i) { LB = { list: list, i: i, orig: false }; $("lb").classList.add("open"); lbRender(); }
+function lbClose() { $("lb").classList.remove("open"); $("lb-img").src = ""; }
+document.addEventListener("click", e => {
+    const v = e.target.closest("[data-view]"), pv = e.target.closest("[data-pview]");
+    if (v) lbOpen(items.map(it => ({ url: it.url, orig: it.orig ? it.orig.url : "" })), +v.dataset.view);
+    if (pv) { const urls = (pieces[+pv.dataset.pview].image || "").split(/,\s*/).filter(Boolean); if (urls.length) lbOpen(urls.map(u => ({ url: u, orig: "" })), 0); }
+    if (e.target.closest("#lb-x") || e.target.id === "lb") lbClose();
+    if (e.target.closest("#lb-prev")) { LB.i = (LB.i - 1 + LB.list.length) % LB.list.length; LB.orig = false; lbRender(); }
+    if (e.target.closest("#lb-next")) { LB.i = (LB.i + 1) % LB.list.length; LB.orig = false; lbRender(); }
+    if (e.target.closest("#lb-toggle")) { LB.orig = !LB.orig; lbRender(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") lbClose(); });
+
 const PK = { cols: "emy_cols", pieces: "emy_pieces", last: "emy_last_piece" };
 const DEFAULT_COLS = "title,price,discount,image,description,section,category,sizes,status";
 let pieces = []; try { pieces = JSON.parse(get(PK.pieces) || "[]"); } catch (e) {}
@@ -607,7 +646,7 @@ const savePieces = () => set(PK.pieces, JSON.stringify(pieces.map(p => Object.as
 function renderPieces() {
     $("pieces-card").style.display = pieces.length ? "block" : "none";
     $("pcount").textContent = pieces.length;
-    $("plist").innerHTML = pieces.map((p, i) => '<div class="pitem">' + (p.thumb ? '<img src="' + esc(p.thumb) + '" alt="">' : '<img alt="">') +
+    $("plist").innerHTML = pieces.map((p, i) => '<div class="pitem">' + (p.thumb ? '<img src="' + esc(p.thumb) + '" alt="" data-pview="' + i + '" title="اضغطي للعرض" style="cursor:zoom-in">' : '<img alt="">') +
         '<div class="info"><b>' + esc(p.title) + '</b><span class="meta">' + esc([p.section, p.category].filter(Boolean).join(" — ")) + (p.n ? " · " + p.n + " صور" : "") + '</span></div>' +
         '<button type="button" class="link-btn" data-pdel="' + i + '">حذف</button>' +
         '<details class="post"><summary>📣 بوست الفيسبوك</summary><textarea data-ptext="' + i + '">' + esc(p.post || "") + '</textarea>' +
