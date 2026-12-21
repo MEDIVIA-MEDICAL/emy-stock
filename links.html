@@ -74,6 +74,18 @@
         .lb .bar button { border: 0; border-radius: 22px; padding: 8px 18px; font-weight: 700; font-family: inherit; font-size: .95rem; cursor: pointer; background: #fff; color: var(--sage-dark); }
         .lb .cap { color: #fff; font-size: .9rem; }
         .lb .x { position: absolute; top: 14px; left: 14px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); font-size: 20px; cursor: pointer; }
+        .be { position: fixed; inset: 0; z-index: 9998; background: #2b211c; display: none; flex-direction: column; align-items: center; gap: 8px; padding: 10px 10px 14px; overflow-y: auto; }
+        .be.open { display: flex; }
+        .be .top { width: 100%; display: flex; justify-content: space-between; align-items: center; color: #fff; font-weight: 800; }
+        .be .stage { width: 100%; display: flex; justify-content: center; }
+        .be canvas { max-width: 100%; max-height: 56vh; touch-action: none; background: #fff; border-radius: 10px; cursor: crosshair; }
+        .be .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; width: 100%; }
+        .be .row button { border: 0; border-radius: 20px; padding: 8px 14px; font-family: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; background: #fff; color: var(--sage-dark); }
+        .be .row button.on { background: var(--terracotta); color: #fff; }
+        .be .row button.main { background: #25a05a; color: #fff; }
+        .be .row button[disabled] { opacity: .55; }
+        .be .row label { color: #fff; font-size: .9rem; display: flex; align-items: center; gap: 6px; }
+        .be .hint2 { color: #e8dcd0; font-size: .85rem; text-align: center; margin: 0; }
         .tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
         .tools .btn { padding: 3px 10px; font-size: .82rem; }
         .btn[disabled] { opacity: .55; cursor: wait; }
@@ -225,7 +237,7 @@
         </ol>
     </div>
 </div>
-<p style="text-align:center;color:#9a8f88;font-size:.8rem;margin:6px 0 90px">نسخة الأداة: ٧ (بوست + AI + تنضيف + قص الخلفية + عرض الصور + استوديو)</p>
+<p style="text-align:center;color:#9a8f88;font-size:.8rem;margin:6px 0 90px">نسخة الأداة: ٨ (بوست + AI + تنضيف + قص الخلفية + عرض الصور + استوديو + بلور)</p>
 <div class="lb" id="lb" role="dialog" aria-modal="true">
     <button type="button" class="x" id="lb-x" aria-label="إغلاق">✕</button>
     <img id="lb-img" alt="">
@@ -235,6 +247,14 @@
         <button type="button" id="lb-toggle">قارني بالأصلية</button>
         <button type="button" id="lb-next">التالية</button>
     </div>
+</div>
+<div class="be" id="be" role="dialog" aria-modal="true">
+    <div class="top"><span>🙈 بلور الأجزاء المكشوفة</span><button type="button" id="be-x" class="lb-close" style="border:0;background:#fff;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer" aria-label="إغلاق">✕</button></div>
+    <div class="stage"><canvas id="be-cv"></canvas></div>
+    <p class="hint2" id="be-status">اسحبي بإصبعك على المكان اللي عاوزاه يتبلور، أو جربي التعرف التلقائي.</p>
+    <div class="row"><button type="button" id="be-face">🤖 الوجه</button><button type="button" id="be-skin">🤖 الوجه + الجسم المكشوف</button></div>
+    <div class="row"><button type="button" id="be-brush" class="on">✏️ بلور</button><button type="button" id="be-erase">🧽 ممحاة</button><label>الحجم <input type="range" id="be-size" min="10" max="120" value="40"></label></div>
+    <div class="row"><button type="button" id="be-undo">↶ تراجع</button><button type="button" id="be-clear">مسح الكل</button><button type="button" id="be-ok" class="main">تطبيق ✅</button><button type="button" id="be-cancel">إلغاء</button></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -357,6 +377,7 @@ function toolsHTML(it, i) {
     const d = it.busy ? ' disabled' : '';
     return '<div class="tools"><button type="button" class="btn btn-alt" data-clean="' + i + '"' + d + '>🧼 تنضيف</button>' +
         '<button type="button" class="btn btn-alt" data-cut="' + i + '"' + d + '>✂️ قص الخلفية</button>' +
+        '<button type="button" class="btn btn-alt" data-blur="' + i + '"' + d + '>🙈 بلور</button>' +
         '<button type="button" class="btn btn-alt" data-ai="' + i + '"' + d + '>✨ AI</button>' +
         (it.orig && !it.busy ? '<button type="button" class="btn btn-alt" data-undo="' + i + '">↩️ الأصلية</button>' : '') + '</div>' +
         (it.busy ? '<div class="meta">⏳ ' + esc(it.busyMsg || "بنشتغل على الصورة...") + '</div>' : '');
@@ -565,6 +586,7 @@ async function cutBackground(src) {
 }
 document.addEventListener("click", e => {
     const a = e.target.closest("[data-ai]"), u = e.target.closest("[data-undo]"), cl = e.target.closest("[data-clean]"), ct = e.target.closest("[data-cut]");
+    const bl = e.target.closest("[data-blur]"); if (bl) openBlurEditor(+bl.dataset.blur);
     if (a) enhanceItem(+a.dataset.ai);
     if (cl) transformItem(+cl.dataset.clean, "clean", "بنظبط الإضاءة...", autoClean, "الإضاءة اتظبطت ✅");
     if (ct) transformItem(+ct.dataset.cut, "cut", "بنقص الخلفية... أول مرة بتاخد وقت", cutBackground, "الخلفية اتقصّت ✅ راجعي الحواف");
@@ -592,6 +614,93 @@ document.addEventListener("click", e => {
     if (e.target.closest("#lb-toggle")) { LB.orig = !LB.orig; lbRender(); }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") lbClose(); });
+
+// ====== بلور الأجزاء المكشوفة ======
+let BE = null, SEG = null;
+const beStatus = m => { $("be-status").textContent = m; };
+async function loadSeg() {
+    if (SEG) return SEG;
+    const V = "0.10.14", base = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + V;
+    let m; try { m = await import(base + "/vision_bundle.mjs"); } catch (e) { throw new Error("مقدرناش نحمّل أداة التعرف (اتأكدي من النت)"); }
+    const fs = await m.FilesetResolver.forVisionTasks(base + "/wasm");
+    SEG = await m.ImageSegmenter.createFromOptions(fs, {
+        baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite", delegate: "CPU" },
+        runningMode: "IMAGE", outputCategoryMask: true, outputConfidenceMasks: false
+    });
+    return SEG;
+}
+const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+function beCompose() {
+    const x = BE.cv.getContext("2d"); x.globalCompositeOperation = "source-over"; x.drawImage(BE.orig, 0, 0);
+    const tx = BE.tmp.getContext("2d"); tx.globalCompositeOperation = "source-over"; tx.clearRect(0, 0, BE.W, BE.H);
+    tx.drawImage(BE.blur, 0, 0); tx.globalCompositeOperation = "destination-in"; tx.drawImage(BE.mask, 0, 0); tx.globalCompositeOperation = "source-over";
+    x.drawImage(BE.tmp, 0, 0);
+}
+async function openBlurEditor(i) {
+    const it = items[i]; if (!it || it.busy) return;
+    try {
+        let src = it.blob; if (!src) { const r = await fetch(it.link); if (!r.ok) throw new Error("fetch"); src = await r.blob(); }
+        const bmp = await createImageBitmap(src), k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height)), W = Math.round(bmp.width * k), H = Math.round(bmp.height * k);
+        const orig = mk(W, H), ox = orig.getContext("2d"); ox.fillStyle = "#fff"; ox.fillRect(0, 0, W, H); ox.drawImage(bmp, 0, 0, W, H); if (bmp.close) bmp.close();
+        // نسخة مبلورة بقوة (تصغير ثم تكبير)
+        const f = Math.max(10, Math.round(Math.max(W, H) / 40)), s1 = mk(Math.max(2, Math.round(W / f)), Math.max(2, Math.round(H / f))), s2 = mk(Math.max(4, Math.round(W / (f / 2))), Math.max(4, Math.round(H / (f / 2)))), blur = mk(W, H);
+        s1.getContext("2d").drawImage(orig, 0, 0, s1.width, s1.height); s2.getContext("2d").drawImage(s1, 0, 0, s2.width, s2.height); blur.getContext("2d").drawImage(s2, 0, 0, W, H);
+        const cv = $("be-cv"); cv.width = W; cv.height = H;
+        BE = { i: i, W: W, H: H, orig: orig, blur: blur, mask: mk(W, H), tmp: mk(W, H), cv: cv, undo: [], erase: false, drawing: false, last: null, raf: 0 };
+        $("be-brush").classList.add("on"); $("be-erase").classList.remove("on"); beStatus("اسحبي بإصبعك على المكان اللي عاوزاه يتبلور، أو جربي التعرف التلقائي.");
+        beCompose(); $("be").classList.add("open");
+    } catch (err) { toast("مقدرناش نفتح الصورة للتعديل"); }
+}
+function beStamp(x, y) {
+    const r = Math.max(4, +$("be-size").value * Math.max(BE.W, BE.H) / 1500), m = BE.mask.getContext("2d");
+    const g = m.createRadialGradient(x, y, r * 0.5, x, y, r); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    m.globalCompositeOperation = BE.erase ? "destination-out" : "source-over"; m.fillStyle = g; m.beginPath(); m.arc(x, y, r, 0, 7); m.fill(); m.globalCompositeOperation = "source-over";
+    return r;
+}
+function bePt(e) { const r = BE.cv.getBoundingClientRect(); return [(e.clientX - r.left) * BE.W / r.width, (e.clientY - r.top) * BE.H / r.height]; }
+const beSchedule = () => { if (!BE.raf) BE.raf = requestAnimationFrame(() => { BE.raf = 0; beCompose(); }); };
+const bePush = () => { const m = BE.mask; BE.undo.push(m.getContext("2d").getImageData(0, 0, BE.W, BE.H)); if (BE.undo.length > 6) BE.undo.shift(); };
+(function () {
+    const cv = $("be-cv");
+    cv.addEventListener("pointerdown", e => { if (!BE) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); bePush(); BE.drawing = true; const p = bePt(e); BE.last = p; beStamp(p[0], p[1]); beSchedule(); });
+    cv.addEventListener("pointermove", e => {
+        if (!BE || !BE.drawing) return; e.preventDefault(); const p = bePt(e), l = BE.last, d = Math.hypot(p[0] - l[0], p[1] - l[1]), r = Math.max(4, +$("be-size").value * Math.max(BE.W, BE.H) / 1500), n = Math.max(1, Math.ceil(d / (r * 0.3)));
+        for (let k = 1; k <= n; k++) beStamp(l[0] + (p[0] - l[0]) * k / n, l[1] + (p[1] - l[1]) * k / n);
+        BE.last = p; beSchedule();
+    });
+    ["pointerup", "pointercancel"].forEach(ev => cv.addEventListener(ev, () => { if (BE) BE.drawing = false; }));
+    $("be-brush").addEventListener("click", () => { BE.erase = false; $("be-brush").classList.add("on"); $("be-erase").classList.remove("on"); });
+    $("be-erase").addEventListener("click", () => { BE.erase = true; $("be-erase").classList.add("on"); $("be-brush").classList.remove("on"); });
+    $("be-undo").addEventListener("click", () => { if (BE && BE.undo.length) { BE.mask.getContext("2d").putImageData(BE.undo.pop(), 0, 0); beCompose(); } });
+    $("be-clear").addEventListener("click", () => { if (BE) { bePush(); BE.mask.getContext("2d").clearRect(0, 0, BE.W, BE.H); beCompose(); } });
+    const close = () => { $("be").classList.remove("open"); BE = null; };
+    $("be-x").addEventListener("click", close); $("be-cancel").addEventListener("click", close);
+    $("be-ok").addEventListener("click", async () => {
+        if (!BE) return; const i = BE.i; beCompose();
+        const blob = await canvasJpeg(BE.cv, 0.92); close();
+        transformItem(i, "blur", "بنطبّق البلور...", async () => blob, "البلور اتطبّق ✅ راجعي الصورة");
+    });
+    async function auto(classes, label) {
+        if (!BE) return; const B = BE; ["be-face", "be-skin"].forEach(id => $(id).disabled = true);
+        try {
+            beStatus("بنحمّل أداة التعرف... أول مرة بتاخد وقت");
+            const seg = await loadSeg(); beStatus("بنحدد " + label + "...");
+            const res = seg.segment(B.orig), cm = res.categoryMask, w = cm.width, h = cm.height, data = new Uint8Array(cm.getAsUint8Array());
+            if (res.close) res.close();
+            const tiny = mk(w, h), tx = tiny.getContext("2d"), id = tx.createImageData(w, h); let found = 0;
+            for (let q = 0; q < data.length; q++) { if (classes.indexOf(data[q]) >= 0) { id.data[q * 4 + 3] = 255; found++; } }
+            tx.putImageData(id, 0, 0);
+            if (BE !== B) return;
+            bePush(); const m = B.mask.getContext("2d"), d = Math.max(2, Math.round(Math.max(B.W, B.H) * 0.012));
+            for (let dx = -d; dx <= d; dx += d) for (let dy = -d; dy <= d; dy += d) m.drawImage(tiny, dx, dy, B.W, B.H);
+            beCompose();
+            beStatus(found ? "اتحددت المناطق ✅ راجعيها، وعدّلي بالبلور أو الممحاة لو في حاجة غلط." : "مالقيناش جسم أو وش في الصورة. جربي البلور بإيدك.");
+        } catch (err) { beStatus("التعرف التلقائي فشل: " + ((err && err.message) || "").slice(0, 80) + " — تقدري تبلوري بإيدك."); }
+        ["be-face", "be-skin"].forEach(id => $(id).disabled = false);
+    }
+    $("be-face").addEventListener("click", () => auto([3], "الوجه"));
+    $("be-skin").addEventListener("click", () => auto([2, 3], "الوجه والجسم المكشوف"));
+})();
 
 const PK = { cols: "emy_cols", pieces: "emy_pieces", last: "emy_last_piece" };
 const DEFAULT_COLS = "title,price,discount,image,description,section,category,sizes,status";
