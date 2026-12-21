@@ -144,6 +144,7 @@
             <div class="modes">
                 <label><input type="radio" name="bgc" value="#ffffff" checked> أبيض</label>
                 <label><input type="radio" name="bgc" value="#f7eff0"> وردي فاتح</label>
+                <label><input type="radio" name="bgc" value="studio"> استوديو رمادي مع ظل (شكل عايم)</label>
                 <label><input type="radio" name="bgc" value="custom"> لون تاني <input type="color" id="bg-custom" value="#f3dfe1" style="vertical-align:middle;width:36px;height:28px;border:0;padding:0;background:none"></label>
             </div>
             <label class="ai-check"><input type="checkbox" id="cut-frame" checked> ترتيب القطعة في إطار ٣:٤ (شكل موحّد في المتجر)</label>
@@ -224,7 +225,7 @@
         </ol>
     </div>
 </div>
-<p style="text-align:center;color:#9a8f88;font-size:.8rem;margin:6px 0 90px">نسخة الأداة: ٦ (بوست + AI + تنضيف + قص الخلفية + عرض الصور)</p>
+<p style="text-align:center;color:#9a8f88;font-size:.8rem;margin:6px 0 90px">نسخة الأداة: ٧ (بوست + AI + تنضيف + قص الخلفية + عرض الصور + استوديو)</p>
 <div class="lb" id="lb" role="dialog" aria-modal="true">
     <button type="button" class="x" id="lb-x" aria-label="إغلاق">✕</button>
     <img id="lb-img" alt="">
@@ -529,7 +530,8 @@ async function cutBackground(src) {
     toast("بنقص الخلفية... أول مرة بتاخد وقت");
     const fg = await rm(src, { output: { format: "image/png" }, progress: (key, cur, tot) => { if (tot && /fetch|download/i.test(key)) toast("بنحمّل أداة القص " + Math.round(cur / tot * 100) + "%"); } });
     const bmp = await createImageBitmap(fg), W = bmp.width, H = bmp.height;
-    let sx = 0, sy = 0, sw = W, sh = H, ow, oh;
+    let sx = 0, sy = 0, sw = W, sh = H, ow, oh, subBox = null;
+    const studio = bgColor() === "studio";
     if ($("cut-frame").checked) {
         const s = Math.min(1, 300 / Math.max(W, H)), tc = document.createElement("canvas"); tc.width = Math.max(1, Math.round(W * s)); tc.height = Math.max(1, Math.round(H * s));
         const tx = tc.getContext("2d"); tx.drawImage(bmp, 0, 0, tc.width, tc.height);
@@ -537,15 +539,27 @@ async function cutBackground(src) {
         for (let yy = 0; yy < tc.height; yy++) for (let xx = 0; xx < tc.width; xx++) if (dd[(yy * tc.width + xx) * 4 + 3] > 20) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
         if (x1 >= 0) {
             x0 /= s; x1 = (x1 + 1) / s; y0 /= s; y1 = (y1 + 1) / s;
+            subBox = { x0: x0, x1: x1, y0: y0, y1: y1 };
             const pad = 0.08 * Math.max(x1 - x0, y1 - y0); x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
             let cw = x1 - x0, ch = y1 - y0; const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
             if (cw / ch > 0.75) ch = cw / 0.75; else cw = ch * 0.75;
-            sx = cx - cw / 2; sy = cy - ch / 2; sw = cw; sh = ch;
+            sx = cx - cw / 2; sy = cy - ch / 2 + (studio ? ch * 0.04 : 0); sw = cw; sh = ch;
         } else { const a = W / H; if (a > 0.75) { sh = W / 0.75; sy = (H - sh) / 2; } else { sw = H * 0.75; sx = (W - sw) / 2; } }
         ow = 900; oh = 1200;
     } else { const k = Math.min(1, MAX_SIDE / Math.max(W, H)); ow = Math.round(W * k); oh = Math.round(H * k); }
     const c = document.createElement("canvas"); c.width = ow; c.height = oh;
-    const x = c.getContext("2d"); x.fillStyle = bgColor(); x.fillRect(0, 0, ow, oh);
+    const x = c.getContext("2d");
+    if (studio) {
+        const g = x.createRadialGradient(ow * 0.5, oh * 0.42, ow * 0.05, ow * 0.5, oh * 0.5, Math.max(ow, oh) * 0.78);
+        g.addColorStop(0, "#e6e8ec"); g.addColorStop(0.6, "#c6cad1"); g.addColorStop(1, "#a7acb5");
+        x.fillStyle = g; x.fillRect(0, 0, ow, oh);
+        if (subBox) {   // ظل ناعم تحت القطعة عشان تبان عايمة
+            const k = ow / sw, cx = ((subBox.x0 + subBox.x1) / 2 - sx) * k, cy = (subBox.y1 - sy) * k + oh * 0.045, rx = (subBox.x1 - subBox.x0) * k * 0.42, ry = oh * 0.03;
+            x.save(); x.translate(cx, cy); x.scale(1, ry / rx);
+            const sg = x.createRadialGradient(0, 0, 0, 0, 0, rx); sg.addColorStop(0, "rgba(40,44,52,.42)"); sg.addColorStop(1, "rgba(40,44,52,0)");
+            x.fillStyle = sg; x.fillRect(-rx, -rx, rx * 2, rx * 2); x.restore();
+        }
+    } else { x.fillStyle = bgColor(); x.fillRect(0, 0, ow, oh); }
     x.drawImage(bmp, sx, sy, sw, sh, 0, 0, ow, oh); if (bmp.close) bmp.close();
     return canvasJpeg(c, 0.9);
 }
